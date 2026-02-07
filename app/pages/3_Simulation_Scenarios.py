@@ -242,16 +242,25 @@ def simulate_from_inputs(base_inputs: Dict,
     food_daily = base_inputs.get("foodEmissions", 3.5)
     goods = base_inputs.get("goodsEmissions", 0)
 
-    energy_before = elec_kwh * ELECTRICITY_FACTOR + gas_therms * NATURAL_GAS_FACTOR
+    # Calculate baseline components
+    elec_before_emissions = elec_kwh * ELECTRICITY_FACTOR
+    gas_before_emissions = gas_therms * NATURAL_GAS_FACTOR
+    
+    energy_before = elec_before_emissions + gas_before_emissions
     travel_before = car_km * CAR_FACTOR + bus_km * BUS_FACTOR
     food_before = food_daily * 30
     goods_before = goods
     total_before = energy_before + travel_before + food_before + goods_before
 
     # Apply reductions
-    energy_after = energy_before * (1 - elec_pct / 100.0) * (1 - renew_pct / 200.0)
+    # Efficiency applies to both (e.g. better insulation, LED bulbs)
+    # Renewables apply ONLY to electricity (0-100% reduction allowed)
+    elec_after = elec_before_emissions * (1 - elec_pct / 100.0) * (1 - renew_pct / 100.0)
+    gas_after = gas_before_emissions * (1 - elec_pct / 100.0)
+    energy_after = elec_after + gas_after
+
     travel_after = travel_before * (1 - car_pct / 100.0)
-    food_after = food_before * (1 - diet_pct / 100.0) * (1 - waste_pct / 200.0)
+    food_after = food_before * (1 - diet_pct / 100.0) * (1 - waste_pct / 100.0) # waste reduction fully effective
     goods_after = goods_before * (1 - shop_pct / 100.0)
     total_after = max(0.0, energy_after + travel_after + food_after + goods_after)
 

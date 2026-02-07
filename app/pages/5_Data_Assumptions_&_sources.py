@@ -5,98 +5,128 @@ from pathlib import Path
 # ---------- PAGE CONFIG ----------
 st.set_page_config(page_title="Data Assumptions & Sources", page_icon="🔍", layout="wide")
 
-# ---------- GLOBAL PAGE STYLE (CarbonLens THEME) ----------
+# ---------- GLOBAL NEON DARK THEME ----------
 st.markdown("""
 <style>
 
-/* Main Container Width */
-.block-container {
-    padding-top: 1.5rem;
-    padding-left: 2rem;
-    padding-right: 2rem;
-    max-width: 1400px;
+:root {
+    --bg1:#0f172a;
+    --bg2:#0b1220;
+    --card:#0f1b2d;
+    --border:#1e293b;
+    --text:#e2e8f0;
+    --muted:#94a3b8;
+    --neon1:#45f1a0;
+    --neon2:#37b3f5;
+}
+
+html, body, .block-container {
+    background: linear-gradient(135deg, var(--bg1), var(--bg2)) !important;
+    color: var(--text) !important;
+    font-family: Inter, sans-serif;
 }
 
 /* Title */
 .page-title {
-    font-size: 38px;
-    font-weight: 700;
-    color: #222;
-    text-align: left;
-    margin-bottom: 5px;
+    font-size: 42px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--neon1), var(--neon2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
 }
 
-/* Subtitle */
 .sub-text {
-    color: #555;
-    margin-top: -5px;
+    color: var(--muted);
+    margin-top: -8px;
     margin-bottom: 30px;
     font-size: 17px;
 }
 
-/* Cards Grid */
+/* Grid */
 .card-container {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-    gap: 28px;
-    margin-top: 15px;
+    gap: 26px;
+    margin-top: 20px;
 }
 
-/* Individual Card */
+/* Cards */
 .card {
-    background: #ffffff;
-    padding: 24px;
+    background: var(--card);
+    padding: 26px;
     border-radius: 18px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-    border: 1px solid #e8e8e8;
-    transition: 0.25s ease;
+    border: 1px solid var(--border);
+    box-shadow: 0 0 0 transparent;
+    transition: 0.28s ease;
 }
 
-/* Hover Motion */
 .card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
-    border-color: #4CAF50;
+    border-color: var(--neon2);
+    box-shadow: 0 0 18px rgba(55,179,245,0.28);
 }
 
-/* Card Heading */
 .card h4 {
-    margin-bottom: 12px;
-    font-size: 20px;
-    font-weight: 650;
-    color: #222;
+    margin-bottom: 14px;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
 }
 
 /* Source tag */
 .source-tag {
     font-size: 13px;
-    background: #E8F5E9;
-    padding: 5px 10px;
-    border-radius: 6px;
+    background: rgba(69,241,160,0.08);
+    padding: 6px 12px;
+    border-radius: 8px;
     display: inline-block;
     margin-top: 12px;
-    color: #1B5E20;
+    border: 1px solid rgba(69,241,160,0.22);
+    color: var(--neon1);
 }
 
-/* Disclaimer Box */
+/* Disclaimer */
 .disclaimer-box {
-    background: #fffaf0;
+    background: rgba(255, 170, 0, 0.06);
     padding: 18px 22px;
     border-radius: 14px;
-    border-left: 6px solid #FFB300;
-    margin-top: 40px;
+    border-left: 5px solid #ffb92e;
+    margin-top: 45px;
     font-size: 15px;
-    color: #3d3d3d;
+    color: var(--muted);
 }
 
 </style>
 """, unsafe_allow_html=True)
 
+# ---------- TITLE ----------
+st.markdown("""
+<style>
+.center-header {
+    text-align: center;
+    margin-top: -10px;
+    margin-bottom: 25px;
+}
+.center-title {
+    font-size: 2.8rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--neon1), var(--neon2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.center-subtitle {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-top: -8px;
+}
+</style>
 
-# ---------- TITLE AREA ----------
-st.markdown('<div class="page-title">🔍 Data Assumptions & Sources</div>', unsafe_allow_html=True)
-st.markdown('<div class="sub-text">Reference emission factors used for calculating your CarbonLens footprint.</div>', unsafe_allow_html=True)
-
+<div class="center-header">
+    <div class="center-title">🔍 Data Assumptions & Sources</div>
+    <div class="center-subtitle">Reference emission factors used to compute your CarbonLens footprint.</div>
+</div>
+""", unsafe_allow_html=True)
 
 # ---------- LOAD YAML ----------
 EF_PATH = Path(__file__).resolve().parents[2] / "config" / "emission_factors.yaml"
@@ -113,7 +143,6 @@ except Exception:
         }
     }
 
-
 # ---------- CARD GRID ----------
 st.markdown('<div class="card-container">', unsafe_allow_html=True)
 
@@ -122,20 +151,20 @@ st.markdown(f"""
 <div class="card">
     <h4>⚡ Electricity</h4>
     <p><b>{data["factors"]["electricity_kg_per_kwh"]} kg CO₂</b> per kWh</p>
-    <div class="source-tag">Source: CEA Baseline v18</div>
+    <div class="source-tag">CEA Baseline v18 (India)</div>
 </div>
 """, unsafe_allow_html=True)
 
 # TRAVEL CARD
 st.markdown(f"""
 <div class="card">
-    <h4>🚗 Travel</h4>
+    <h4>🚗 Travel Emissions</h4>
     <p>
         Car: <b>{data["factors"]["travel"]["car_kg_per_km"]}</b> kg/km<br>
         Bus: <b>{data["factors"]["travel"]["bus_kg_per_km"]}</b> kg/km<br>
         Train: <b>{data["factors"]["travel"]["train_kg_per_km"]}</b> kg/km
     </p>
-    <div class="source-tag">Source: IEA / MoEFCC</div>
+    <div class="source-tag">IEA / MoEFCC</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -148,17 +177,16 @@ st.markdown(f"""
         Mixed: <b>{data["factors"]["food_monthly_kg"]["mixed"]}</b> kg/month<br>
         Non-Veg: <b>{data["factors"]["food_monthly_kg"]["nonveg"]}</b> kg/month
     </p>
-    <div class="source-tag">Source: FAO / IPCC</div>
+    <div class="source-tag">FAO / IPCC</div>
 </div>
 """, unsafe_allow_html=True)
 
 st.markdown('</div>', unsafe_allow_html=True)
 
-
 # ---------- DISCLAIMER ----------
 st.markdown("""
 <div class="disclaimer-box">
-<b>Disclaimer:</b> These emission values are estimates sourced from IPCC, IEA, FAO, and CEA India.  
-Actual emissions vary depending on location, grid mix, travel mode, and dietary patterns.
+<b>Disclaimer:</b> These emission factors are global estimates from IPCC, IEA, FAO, and CEA India.
+Values vary based on country grid mix, transportation efficiency, and dietary patterns.
 </div>
 """, unsafe_allow_html=True)
